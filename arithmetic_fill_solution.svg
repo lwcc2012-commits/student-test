@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="700" viewBox="0 0 1100 700">
+  <rect width="1100" height="700" rx="24" fill="#f7f9f6"/>
+  <text x="52" y="58" font-family="sans-serif" font-size="30" font-weight="700" fill="#315f46">解き方　— 逆算して□を求める</text>
+  <g font-family="sans-serif" fill="#263329">
+    <rect x="48" y="88" width="1004" height="104" rx="16" fill="#fff" stroke="#dce5da" stroke-width="2"/>
+    <text x="76" y="128" font-size="21" fill="#55705a">① 小数と帯分数を分数に直す</text>
+    <text x="76" y="166" font-size="27">2 1/7 = 15/7　　0.6 × 10/21 = 3/5 × 10/21 = 2/7　　1.2 = 6/5</text>
+
+    <path d="M550 195v24" stroke="#8aa18c" stroke-width="3"/><path d="m542 212 8 9 8-9" fill="none" stroke="#8aa18c" stroke-width="3"/>
+    <rect x="48" y="228" width="1004" height="104" rx="16" fill="#fff" stroke="#dce5da" stroke-width="2"/>
+    <text x="76" y="268" font-size="21" fill="#55705a">② □で割る項だけを残す</text>
+    <text x="76" y="307" font-size="28">1 − (15/7 ÷ □) + 2/7 = 6/5　　→　　15/7 ÷ □ = 1 + 2/7 − 6/5</text>
+
+    <path d="M550 335v24" stroke="#8aa18c" stroke-width="3"/><path d="m542 352 8 9 8-9" fill="none" stroke="#8aa18c" stroke-width="3"/>
+    <rect x="48" y="368" width="1004" height="104" rx="16" fill="#fff" stroke="#dce5da" stroke-width="2"/>
+    <text x="76" y="408" font-size="21" fill="#55705a">③ 右辺を計算する</text>
+    <text x="76" y="447" font-size="29">1 + 2/7 − 6/5 = 9/7 − 6/5 = 45/35 − 42/35 = 3/35</text>
+
+    <path d="M550 475v24" stroke="#8aa18c" stroke-width="3"/><path d="m542 492 8 9 8-9" fill="none" stroke="#8aa18c" stroke-width="3"/>
+    <rect x="48" y="508" width="1004" height="104" rx="16" fill="#fff" stroke="#dce5da" stroke-width="2"/>
+    <text x="76" y="548" font-size="21" fill="#55705a">④ □を計算する</text>
+    <text x="76" y="587" font-size="29">15/7 ÷ □ = 3/35　　→　　□ = 15/7 ÷ 3/35 = 15/7 × 35/3 = 25</text>
+  </g>
+  <rect x="48" y="630" width="1004" height="48" rx="12" fill="#e8f1e8"/>
+  <text x="550" y="663" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="700" fill="#315f46">答え　25</text>
+</svg>

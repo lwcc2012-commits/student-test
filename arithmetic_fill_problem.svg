@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260">
+  <rect width="1200" height="260" rx="24" fill="#fff"/>
+  <text x="56" y="60" font-family="sans-serif" font-size="28" fill="#41694b" font-weight="700">□にあてはまる数を求めましょう</text>
+  <text x="65" y="174" font-family="serif" font-size="58" fill="#202820">(3)　1 − 2</text>
+  <text x="378" y="143" font-family="serif" font-size="34" fill="#202820">1</text>
+  <line x1="368" y1="153" x2="402" y2="153" stroke="#202820" stroke-width="3"/>
+  <text x="378" y="190" font-family="serif" font-size="34" fill="#202820">7</text>
+  <text x="422" y="174" font-family="serif" font-size="58" fill="#202820">÷</text>
+  <rect x="480" y="118" width="116" height="70" fill="#fff" stroke="#202820" stroke-width="3"/>
+  <text x="622" y="174" font-family="serif" font-size="58" fill="#202820">+ 0.6 ×</text>
+  <text x="888" y="143" font-family="serif" font-size="34" fill="#202820">10</text>
+  <line x1="879" y1="153" x2="919" y2="153" stroke="#202820" stroke-width="3"/>
+  <text x="888" y="190" font-family="serif" font-size="34" fill="#202820">21</text>
+  <text x="938" y="174" font-family="serif" font-size="58" fill="#202820">= 1.2</text>
+</svg>
