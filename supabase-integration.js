@@ -479,7 +479,7 @@
       return;
     }
     client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}
+      auth: {persistSession: false, autoRefreshToken: true, detectSessionInUrl: true}
     });
     client.auth.onAuthStateChange((_event, session) => {
       setTimeout(() => { void handleSession(session); }, 0);
