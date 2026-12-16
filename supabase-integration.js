@@ -23,6 +23,7 @@
     return {
       version: 1,
       profiles: Array.isArray(source.profiles) ? source.profiles : [],
+      deletedProfiles: Array.isArray(source.deletedProfiles) ? source.deletedProfiles : [],
       examples: source.examples && typeof source.examples === 'object' ? source.examples : {},
       sheets: source.sheets && typeof source.sheets === 'object' ? source.sheets : {},
       activities: source.activities && typeof source.activities === 'object' ? source.activities : {},
@@ -106,21 +107,52 @@
     return result;
   }
 
+  function mergeProfilesThreeWay(baseProfiles, localProfiles, remoteProfiles) {
+    const base = new Map((Array.isArray(baseProfiles) ? baseProfiles : []).map(profile => [String(profile.id), profile]));
+    const local = new Map((Array.isArray(localProfiles) ? localProfiles : []).map(profile => [String(profile.id), profile]));
+    const remote = new Map((Array.isArray(remoteProfiles) ? remoteProfiles : []).map(profile => [String(profile.id), profile]));
+    const merged = [];
+    const ids = new Set([...base.keys(), ...local.keys(), ...remote.keys()]);
+    for (const id of ids) {
+      const before = base.get(id), left = local.get(id), right = remote.get(id);
+      const localChanged = !sameValue(left, before), remoteChanged = !sameValue(right, before);
+      let chosen;
+      if (!localChanged) chosen = right;
+      else if (!remoteChanged) chosen = left;
+      else if (left == null || right == null) chosen = null;
+      else chosen = left;
+      if (chosen != null) merged.push(chosen);
+    }
+    return merged;
+  }
+
+  function mergeDeletedProfiles(...groups) {
+    return [...new Set(groups.flat().map(value => String(value && typeof value === 'object' ? value.id : value || '')).filter(Boolean))];
+  }
+
+  function withoutDeletedProfiles(profiles, deletedProfiles) {
+    const deleted = new Set(deletedProfiles.map(String));
+    return profiles.filter(profile => !deleted.has(String(profile.id)));
+  }
+
   function mergeStatesWithoutBase(localValue, remoteValue) {
     const local = normalizeState(localValue);
     const remote = normalizeState(remoteValue);
-    const {profiles, localIdMap} = mergeProfiles(local.profiles, remote.profiles);
-    const localExamples = mapLocalBuckets(local.examples, localIdMap);
-    const localSheets = mapLocalBuckets(local.sheets, localIdMap);
-    const localActivities = mapLocalBuckets(local.activities, localIdMap);
-    const localAutosave = mapLocalBuckets(local.autosave, localIdMap);
-    const result = {version: 1, profiles, examples: {}, sheets: {}, activities: {}, autosave: {}};
+    const mergedProfiles = mergeProfiles(local.profiles, remote.profiles);
+    const deletedProfiles = mergeDeletedProfiles(remote.deletedProfiles, local.deletedProfiles.map(id => mergedProfiles.localIdMap[String(id)] || id));
+    const profiles = withoutDeletedProfiles(mergedProfiles.profiles, deletedProfiles);
+    const profileIds = new Set(profiles.map(profile => String(profile.id)));
+    const localExamples = mapLocalBuckets(local.examples, mergedProfiles.localIdMap);
+    const localSheets = mapLocalBuckets(local.sheets, mergedProfiles.localIdMap);
+    const localActivities = mapLocalBuckets(local.activities, mergedProfiles.localIdMap);
+    const localAutosave = mapLocalBuckets(local.autosave, mergedProfiles.localIdMap);
+    const result = {version: 1, profiles, deletedProfiles, examples: {}, sheets: {}, activities: {}, autosave: {}};
     const ids = new Set([
       ...Object.keys(localExamples), ...Object.keys(remote.examples),
       ...Object.keys(localSheets), ...Object.keys(remote.sheets),
       ...Object.keys(localActivities), ...Object.keys(remote.activities),
       ...Object.keys(localAutosave), ...Object.keys(remote.autosave)
-    ]);
+    ].filter(id => profileIds.has(String(id))));
     for (const id of ids) {
       result.examples[id] = mergeLists(localExamples[id], remote.examples[id]);
       result.sheets[id] = mergeLists(localSheets[id], remote.sheets[id]);
@@ -137,14 +169,16 @@
     const base = normalizeState(baseValue);
     const local = normalizeState(localValue);
     const remote = normalizeState(remoteValue);
-    const {profiles} = mergeProfiles(local.profiles, remote.profiles);
-    const result = {version: 1, profiles, examples: {}, sheets: {}, activities: {}, autosave: {}};
+    const deletedProfiles = mergeDeletedProfiles(base.deletedProfiles, local.deletedProfiles, remote.deletedProfiles);
+    const profiles = withoutDeletedProfiles(mergeProfilesThreeWay(base.profiles, local.profiles, remote.profiles), deletedProfiles);
+    const profileIds = new Set(profiles.map(profile => String(profile.id)));
+    const result = {version: 1, profiles, deletedProfiles, examples: {}, sheets: {}, activities: {}, autosave: {}};
     const ids = new Set([
       ...Object.keys(base.examples), ...Object.keys(local.examples), ...Object.keys(remote.examples),
       ...Object.keys(base.sheets), ...Object.keys(local.sheets), ...Object.keys(remote.sheets),
       ...Object.keys(base.activities), ...Object.keys(local.activities), ...Object.keys(remote.activities),
       ...Object.keys(base.autosave), ...Object.keys(local.autosave), ...Object.keys(remote.autosave)
-    ]);
+    ].filter(id => profileIds.has(String(id))));
     for (const id of ids) {
       result.examples[id] = mergeListsThreeWay(base.examples[id], local.examples[id], remote.examples[id]);
       result.sheets[id] = mergeListsThreeWay(base.sheets[id], local.sheets[id], remote.sheets[id]);
@@ -157,7 +191,6 @@
     }
     return result;
   }
-
   function randomPart() {
     return window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
   }
