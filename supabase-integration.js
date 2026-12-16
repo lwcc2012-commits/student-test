@@ -6,6 +6,7 @@
   const STATE_TABLE = 'manabi_cloud_state';
   const STORAGE_BUCKET = 'student-attachments';
   const SIGNUP_REDIRECT_URL = 'https://lwcc2012-commits.github.io/student-test/';
+  const REMEMBER_LOGIN_KEY = 'manabi_remember_login';
 
   let client = null;
   let app = null;
@@ -16,6 +17,8 @@
   let syncPromise = null;
   let syncAgain = false;
   let lastSyncedState = null;
+  let authSubscription = null;
+  let rememberLoginEnabled = false;
 
   const clone = value => JSON.parse(JSON.stringify(value));
   const normalizeState = state => {
@@ -472,18 +475,42 @@
     }
   }
 
+  function configureAuthClient(remember) {
+    authSubscription?.unsubscribe();
+    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: {persistSession: !!remember, autoRefreshToken: true, detectSessionInUrl: true}
+    });
+    const {data} = client.auth.onAuthStateChange((_event, session) => {
+      setTimeout(() => { void handleSession(session); }, 0);
+    });
+    authSubscription = data?.subscription || null;
+  }
+
+  function setRememberLogin(remember) {
+    if (signedInUser || ready || loadingUserId) return;
+    rememberLoginEnabled = !!remember;
+    try { localStorage.setItem(REMEMBER_LOGIN_KEY, rememberLoginEnabled ? 'true' : 'false'); }
+    catch (error) {
+      rememberLoginEnabled = false;
+      const checkbox = document.getElementById('rememberLogin');
+      if (checkbox) checkbox.checked = false;
+      configureAuthClient(false);
+      return setAuthState({configured: true, message: 'このブラウザーでは記憶設定を保存できません。ログイン状態は次回に引き継がれません。', error: true});
+    }
+    configureAuthClient(rememberLoginEnabled);
+    setAuthState({configured: true, message: rememberLoginEnabled ? 'ログイン状態を記憶します。' : '今回はログイン状態を記憶しません。'});
+  }
   async function init(appBridge) {
     app = appBridge;
     if (!window.supabase?.createClient) {
       setAuthState({configured: false, message: 'Supabaseライブラリを読み込めません。ローカル保存で動作します。'});
       return;
     }
-    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: {persistSession: false, autoRefreshToken: true, detectSessionInUrl: true}
-    });
-    client.auth.onAuthStateChange((_event, session) => {
-      setTimeout(() => { void handleSession(session); }, 0);
-    });
+    try { rememberLoginEnabled = localStorage.getItem(REMEMBER_LOGIN_KEY) === 'true'; }
+    catch { rememberLoginEnabled = false; }
+    const rememberControl = document.getElementById('rememberLogin');
+    if (rememberControl) rememberControl.checked = rememberLoginEnabled;
+    configureAuthClient(rememberLoginEnabled);
     const {data, error} = await client.auth.getSession();
     if (error) {
       setAuthState({configured: true, message: describeCloudError(error), error: true});
@@ -498,6 +525,7 @@
     signIn,
     signUp,
     signOut,
+    setRememberLogin,
     flush,
     scheduleSync,
     uploadFormMedia,
